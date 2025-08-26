@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamburguice</title>
+    <style>
+        /* Estilos CSS com tema iFood */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f7f7f7;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            background-color: #ea1d2c;
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .header h1 {
+            color: #fff;
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: #fff;
+            padding: 30px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-top: -20px;
+            border-radius: 15px;
+        }
+        
+        .cart-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #fff;
+            font-size: 2em;
+            cursor: pointer;
+        }
+
+        .cart-icon .item-count {
+            background-color: #f6b500;
+            color: #fff;
+            font-size: 0.5em;
+            border-radius: 50%;
+            padding: 4px 8px;
+            position: absolute;
+            top: -5px;
+            right: -10px;
+        }
+        
+        .category-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            background-color: #f0f0f0;
+            color: #333;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .category-btn.active {
+            background-color: #ea1d2c;
+            color: #fff;
+        }
+
+        .category-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .category-btn.active:hover {
+            background-color: #d11a28;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding: 20px 0;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:hover {
+            background-color: #fafafa;
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+            margin-right: 20px;
+            border: 1px solid #ddd;
+        }
+
+        .item-details {
+            flex-grow: 1;
+        }
+
+        .item-details h2 {
+            margin: 0;
+            font-size: 1.4em;
+            color: #333;
+        }
+
+        .item-details p {
+            margin: 5px 0 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .item-price {
+            font-size: 1.4em;
+            color: #ea1d2c;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: #000;
+            text-decoration: none;
+        }
+        
+        .modal-item-title {
+            text-align: center;
+            color: #ea1d2c;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 10px;
+        }
+
+        .modal-section {
+            margin-bottom: 20px;
+        }
+
+        .modal-section h3 {
+            color: #ea1d2c;
+            border-left: 4px solid #f6b500;
+            padding-left: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* Estilos para a lista de adicionais */
+        .modal-adicionais-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .modal-adicionais-list label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f9f9f9;
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .modal-adicionais-list label:hover {
+            background-color: #f0f0f0;
+        }
+
+        .modal-adicionais-list input[type="checkbox"] {
+            margin-right: 10px;
+            accent-color: #ea1d2c;
+            transform: scale(1.2);
+        }
+
+        /* Estilos para o botão Adicionar ao Carrinho */
+        .btn-add {
+            background-color: #ea1d2c;
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            align-self: flex-end; /* Alinha o botão à direita */
+            margin-top: 20px;
+        }
+
+        .btn-add:hover {
+            background-color: #d11a28;
+        }
+        
+        .cart-container {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            height: 100%;
+            background-color: #fff;
+            box-shadow: -2px 0 5px rgba(0,0,0,0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-container.active {
+            transform: translateX(0);
+        }
+
+        .cart-header {
+            background-color: #f7f7f7;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-header h2 {
+            margin: 0;
+            font-size: 1.5em;
+            color: #333;
+        }
+
+        .cart-close {
+            font-size: 2em;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item-image {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            object-fit: cover;
+            margin-right: 15px;
+            border: 1px solid #ddd;
+        }
+
+        .cart-item-info {
+            flex-grow: 1;
+        }
+
+        .cart-item-info h4 {
+            margin: 0;
+            color: #ea1d2c;
+        }
+
+        .cart-item-info p {
+            margin: 0;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .cart-total {
+            background-color: #f7f7f7;
+            padding: 15px;
+            border-top: 1px solid #eee;
+            text-align: right;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-checkout {
+            background-color: #ea1d2c;
+            color: #fff;
+            padding: 15px;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .btn-clear-cart {
+            background-color: transparent;
+            color: #ea1d2c;
+            border: 1px solid #ea1d2c;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .service-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .service-options button {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            background-color: #f8f8f8;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .service-options button:hover {
+            background-color: #eee;
+            border-color: #ea1d2c;
+        }
+
+        .address-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .address-form input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .final-summary {
+            text-align: center;
+        }
+        
+        /* Estilos da nova tela de finalização de pedido */
+        .order-finalized-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f7f7f7;
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .order-header {
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #ea1d2c;
+        }
+
+        .order-header .fa-circle-check {
+            font-size: 5em;
+            color: #ea1d2c;
+        }
+
+        .order-header h2 {
+            font-size: 2.5em;
+            margin: 10px 0 0;
+        }
+
+        .order-header p {
+            font-size: 1.2em;
+            color: #555;
+            margin: 5px 0 0;
+        }
+        
+        .order-details-card {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 20px;
+        }
+        
+        .order-details-card h3 {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .order-details-card p {
+            margin: 10px 0;
+            font-size: 1em;
+            color: #666;
+        }
+
+        .order-details-card strong {
+            color: #333;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .order-item-info {
+            flex-grow: 1;
+        }
+        
+        .order-item-info h4 {
+            margin: 0;
+            font-size: 1.1em;
+            color: #333;
+        }
+        
+        .order-item-info small {
+            color: #999;
+        }
+
+        .order-total {
+            text-align: right;
+            margin-top: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ea1d2c;
+        }
+        
+        .btn-return-menu {
+            background-color: #fff;
+            color: #ea1d2c;
+            border: 2px solid #ea1d2c;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+            margin-top: 30px;
+        }
+
+        .btn-return-menu:hover {
+            background-color: #ea1d2c;
+            color: #fff;
+        }
+
+        .btn-track-order {
+            background-color: #f6b500;
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-track-order:hover {
+            background-color: #e0a500;
+        }
+
+        /* Estilos para o modal de pagamento */
+        .payment-options button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            background-color: #f8f8f8;
+            border-radius: 8px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        
+        .payment-options button:hover {
+            background-color: #eee;
+            border-color: #ea1d2c;
+        }
+        
+        .payment-options button .fa-solid {
+            font-size: 1.5em;
+            color: #666;
+        }
+
+        .payment-options-cash {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .payment-options-cash h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .payment-options-cash p {
+            font-size: 1.1em;
+            color: #555;
+            margin: 10px 0;
+        }
+
+        .payment-options-cash input {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.1em;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+        
+        /* Estilos da tela de Acompanhar Pedido */
+        .track-order-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f7f7f7;
+            background: linear-gradient(to bottom, #ffe6e6, #fff);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .track-header {
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .track-header h2 {
+            font-size: 2em;
+            color: #ea1d2c;
+            margin: 0;
+        }
+
+        .progress-bar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .progress-bar-container::before {
+            content: '';
+            position: absolute;
+            height: 4px;
+            background-color: #ccc;
+            width: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background-color: #f6b500;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 0;
+            transition: width 0.5s ease-in-out;
+            z-index: 2;
+        }
+        
+        .progress-step {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 33.33%;
+            z-index: 3;
+        }
+        
+        .progress-step-icon {
+            width: 50px;
+            height: 50px;
+            background-color: #fff;
+            border-radius: 50%;
+            border: 4px solid #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ccc;
+            font-size: 1.5em;
+            transition: border-color 0.5s, color 0.5s;
+        }
+
+        .progress-step.active .progress-step-icon {
+            border-color: #f6b500;
+            color: #f6b500;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        .progress-step.completed .progress-step-icon {
+            border-color: #ea1d2c;
+            color: #fff;
+            background-color: #ea1d2c;
+        }
+        
+        .progress-step p {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #999;
+            text-align: center;
+            transition: color 0.5s;
+        }
+        
+        .progress-step.active p, .progress-step.completed p {
+            color: #333;
+            font-weight: bold;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .info-card {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .pix-qr-code {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .pix-qr-code img {
+            width: 150px;
+            height: 150px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .pix-qr-code h3 {
+            margin: 0 0 5px;
+            color: #333;
+        }
+
+        .pix-qr-code p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <div class="header">
+        <h1>Hamburguice</h1>
+        <div class="cart-icon" id="cart-icon">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="item-count" id="item-count">0</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="category-buttons">
+            <button class="category-btn active" data-category="Lanches">Lanches</button>
+            <button class="category-btn" data-category="Hot Dogs">Hot Dogs</button>
+            <button class="category-btn" data-category="Porções">Porções</button>
+            <button class="category-btn" data-category="Refrigerantes">Refrigerantes</button>
+        </div>
+
+        <div id="menu-list">
+            </div>
+    </div>
+
+    <div id="item-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="modal-item-title" class="modal-item-title"></h2>
+            <div id="modal-options">
+                </div>
+            <button class="btn-add" id="add-to-cart-btn">Adicionar ao Carrinho</button>
+        </div>
+    </div>
+    
+    <div class="cart-container" id="cart-container">
+        <div class="cart-header">
+            <h2>Carrinho</h2>
+            <span class="cart-close">&times;</span>
+        </div>
+        <div class="cart-items" id="cart-items">
+            </div>
+        <div class="cart-total">
+            <button class="btn-clear-cart" id="clear-cart-btn">Esvaziar</button>
+            <span>Total: R$ <span id="cart-total">0,00</span></span>
+        </div>
+        <button class="btn-checkout" id="btn-checkout">Finalizar Compra</button>
+    </div>
+
+    <div id="payment-modal" class="modal">
+        <div class="modal-content" id="payment-modal-content">
+            <span class="close-button">&times;</span>
+            <h2 class="modal-item-title">Selecione a forma de pagamento</h2>
+            <div class="payment-options">
+                <button id="btn-pay-money"><i class="fa-solid fa-money-bill-wave"></i>Dinheiro</button>
+                <button id="btn-pay-card"><i class="fa-solid fa-credit-card"></i>Cartão</button>
+                <button id="btn-pay-pix"><i class="fa-solid fa-qrcode"></i>Pix</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="service-option-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 class="modal-item-title">Como você quer receber seu pedido?</h2>
+            <div class="service-options">
+                <button id="btn-pickup">Retirada</button>
+                <button id="btn-delivery">Entrega</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="delivery-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 class="modal-item-title">Endereço de Entrega</h2>
+            <div class="address-form">
+                <input type="text" id="street" placeholder="Rua" required>
+                <input type="text" id="number" placeholder="Número" required>
+                <input type="text" id="neighborhood" placeholder="Bairro" required>
+                <input type="text" id="complement" placeholder="Complemento (opcional)">
+                <button class="btn-add" id="btn-confirm-address">Confirmar Endereço</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="order-finalized-screen" class="order-finalized-screen">
+        <div class="order-header">
+            <i class="fa-solid fa-circle-check"></i>
+            <h2>Pedido finalizado!</h2>
+            <p id="order-status-message"></p>
+        </div>
+        <div class="order-details-card">
+            <p><strong>Número do pedido:</strong> <span id="order-number"></span></p>
+            <p><strong>Tempo estimado:</strong> <span id="estimated-time"></span></p>
+            <p><strong>Forma de pagamento:</strong> <span id="payment-method"></span></p>
+            <p id="payment-change-info"></p>
+            <p id="delivery-address-info"></p>
+            
+            <h3>Resumo</h3>
+            <div id="final-order-items"></div>
+            
+            <div class="order-total">Total: R$ <span id="order-final-total"></span></div>
+        </div>
+        <button class="btn-track-order" id="btn-track-order">Acompanhar Pedido</button>
+        <button class="btn-return-menu" id="btn-return-menu-final">Voltar para o cardápio</button>
+    </div>
+
+    <div id="track-order-screen" class="track-order-screen">
+        <div class="track-header">
+            <h2>Acompanhe seu pedido</h2>
+            <p>Número: <strong id="track-order-number"></strong></p>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+            <div class="progress-step" id="step-1">
+                <div class="progress-step-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <p>Confirmado</p>
+            </div>
+            <div class="progress-step" id="step-2">
+                <div class="progress-step-icon"><i class="fa-solid fa-utensils"></i></div>
+                <p>Em preparo</p>
+            </div>
+            <div class="progress-step" id="step-3">
+                <div class="progress-step-icon"><i class="fa-solid fa-motorcycle"></i></div>
+                <p id="delivery-status-text">Saiu para entrega</p>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <p><strong>Seu pedido chegará em aproximadamente:</strong></p>
+            <h3 id="track-estimated-time"></h3>
+        </div>
+
+        <button class="btn-return-menu" id="btn-return-menu-track">Voltar para o cardápio</button>
+    </div>
+
+    <script>
+        // Lógica JavaScript
+        const lanches = [
+            {
+                id: 'cheeseburguer-bacon',
+                nome: 'Cheeseburguer de Bacon',
+                descricao: 'Pão brioche, hambúrguer de 180g, queijo cheddar derretido e fatias crocantes de bacon.',
+                preco: 32.50,
+                categoria: 'Lanches',
+                imagem: 'https://embutidosbonatti.ind.br/temp/BIN_57_V9Fb0BwK.jpg',
+                adicionais: [
+                    { nome: 'Cheddar Extra', preco: 3.00 },
+                    { nome: 'Bacon Extra', preco: 4.00 },
+                    { nome: 'Molho Barbecue', preco: 2.50 },
+                    { nome: 'Cebola Caramelizada', preco: 3.50 },
+                    { nome: 'Ovo Frito', preco: 3.00 },
+                    { nome: 'Picles', preco: 2.00 },
+                    { nome: 'Queijo Provolone', preco: 4.50 },
+                    { nome: 'Jalapeño', preco: 3.00 },
+                    { nome: 'Alface', preco: 1.50 },
+                    { nome: 'Tomate', preco: 1.50 }
+                ]
+            },
+            {
+                id: 'sanduiche-vegetariano',
+                nome: 'Sanduíche Vegetariano',
+                descricao: 'Pão integral, queijo branco, rúcula, tomate seco e molho pesto.',
+                preco: 29.00,
+                categoria: 'Lanches',
+                imagem: 'https://i0.statig.com.br/bancodeimagens/7v/hz/7t/7vhz7t5gwb7wr0un9p3aij5lv.jpg',
+                adicionais: [
+                    { nome: 'Queijo Branco Extra', preco: 3.00 },
+                    { nome: 'Rúcula Extra', preco: 2.50 },
+                    { nome: 'Tomate Seco Extra', preco: 3.00 },
+                    { nome: 'Molho Pesto', preco: 3.50 },
+                    { nome: 'Maionese Vegana', preco: 2.00 },
+                    { nome: 'Pimentão Grelhado', preco: 2.50 },
+                    { nome: 'Azeitona', preco: 1.50 },
+                    { nome: 'Pepino', preco: 1.50 },
+                    { nome: 'Cebola Roxa', preco: 1.50 },
+                    { nome: 'Orégano', preco: 1.00 }
+                ]
+            },
+            {
+                id: 'smash-burger-classico',
+                nome: 'Smash Burger Clássico',
+                descricao: 'Pão de brioche, smash de carne, queijo prato, picles e maionese da casa.',
+                preco: 25.00,
+                categoria: 'Lanches',
+                imagem: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?q=80&w=1772&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+                adicionais: [
+                    { nome: 'Hambúrguer Extra', preco: 8.00 },
+                    { nome: 'Queijo Prato Extra', preco: 3.00 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Cebola Caramelizada', preco: 3.50 },
+                    { nome: 'Molho Barbecue', preco: 2.50 },
+                    { nome: 'Picles Extra', preco: 2.00 },
+                    { nome: 'Maionese Verde', preco: 2.00 },
+                    { nome: 'Ovo Frito', preco: 3.00 },
+                    { nome: 'Cheddar', preco: 3.00 },
+                    { nome: 'Geleia de Pimenta', preco: 3.50 }
+                ]
+            },
+            {
+                id: 'chicken-crispy',
+                nome: 'Chicken Crispy',
+                descricao: 'Pão de gergelim, peito de frango empanado, alface, tomate e maionese picante.',
+                preco: 28.50,
+                categoria: 'Lanches',
+                imagem: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwJxUleP4prdsomY6vmfl1u9A47ylgdU_Vvg&s',
+                adicionais: [
+                    { nome: 'Frango Extra', preco: 7.00 },
+                    { nome: 'Maionese Picante Extra', preco: 2.50 },
+                    { nome: 'Cheddar', preco: 3.00 },
+                    { nome: 'Catupiry', preco: 3.50 },
+                    { nome: 'Alface Extra', preco: 1.50 },
+                    { nome: 'Tomate Extra', preco: 1.50 },
+                    { nome: 'Onion Rings', preco: 5.00 },
+                    { nome: 'Queijo Mussarela', preco: 3.00 },
+                    { nome: 'Barbecue', preco: 2.50 },
+                    { nome: 'Picles', preco: 2.00 }
+                ]
+            },
+            {
+                id: 'double-cheddar',
+                nome: 'Double Cheddar',
+                descricao: 'Dois hambúrgueres smash, queijo cheddar em dobro e cebola caramelizada no shoyu.',
+                preco: 38.00,
+                categoria: 'Lanches',
+                imagem: 'https://api-middleware-mcd.mcdonaldscupones.com/media/image/product$kzXWKJ6A/200/200/original?country=br',
+                adicionais: [
+                    { nome: 'Hambúrguer Extra', preco: 8.00 },
+                    { nome: 'Queijo Cheddar Extra', preco: 3.50 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Ovo Frito', preco: 3.00 },
+                    { nome: 'Cebola Caramelizada', preco: 3.50 },
+                    { nome: 'Picles', preco: 2.00 },
+                    { nome: 'Molho Especial', preco: 2.50 },
+                    { nome: 'Jalapeño', preco: 3.00 },
+                    { nome: 'Alface', preco: 1.50 },
+                    { nome: 'Tomate', preco: 1.50 }
+                ]
+            },
+            {
+                id: 'lanche-file-mignon',
+                nome: 'Lanche de Filé Mignon',
+                descricao: 'Tiras de filé mignon grelhadas, queijo provolone e cebola na chapa.',
+                preco: 45.00,
+                categoria: 'Lanches',
+                imagem: 'https://cloudfront-us-east-1.images.arcpublishing.com/estadao/4CIGTEL3BNBO3J6ZJVONKPCBDM.jpg',
+                adicionais: [
+                    { nome: 'Filé Mignon Extra', preco: 12.00 },
+                    { nome: 'Queijo Provolone Extra', preco: 5.00 },
+                    { nome: 'Cebola na Chapa', preco: 3.00 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Tomate Seco', preco: 3.00 },
+                    { nome: 'Catupiry', preco: 3.50 },
+                    { nome: 'Molho de Alho', preco: 2.50 },
+                    { nome: 'Ovo Frito', preco: 3.00 },
+                    { nome: 'Pimentão Grelhado', preco: 2.50 },
+                    { nome: 'Queijo Mussarela', preco: 3.00 }
+                ]
+            },
+            {
+                id: 'lanche-picante',
+                nome: 'Lanche Picante',
+                descricao: 'Hambúrguer com pimenta jalapeño, queijo pepper jack e molho de pimenta.',
+                preco: 35.00,
+                categoria: 'Lanches',
+                imagem: 'https://www.bandab.com.br/wp-content/uploads/2023/10/novo-mccrispy-chicken-elite.jpg',
+                adicionais: [
+                    { nome: 'Jalapeño Extra', preco: 4.00 },
+                    { nome: 'Hambúrguer Extra', preco: 8.00 },
+                    { nome: 'Molho de Pimenta Extra', preco: 2.50 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Cebola Roxa', preco: 1.50 },
+                    { nome: 'Picles', preco: 2.00 },
+                    { nome: 'Molho Barbecue', preco: 2.50 },
+                    { nome: 'Queijo Cheddar', preco: 3.00 },
+                    { nome: 'Alface', preco: 1.50 },
+                    { nome: 'Tomate', preco: 1.50 }
+                ]
+            },
+            {
+                id: 'sanduiche-de-pernil',
+                nome: 'Sanduíche de Pernil',
+                descricao: 'Pernil assado desfiado, queijo prato e vinagrete em pão francês crocante.',
+                preco: 33.50,
+                categoria: 'Lanches',
+                imagem: 'https://conteudo.imguol.com.br/c/entretenimento/81/2022/10/06/vai-ter-churras---sanduiche-de-pernil-1665065740164_v2_4x3.jpg',
+                adicionais: [
+                    { nome: 'Pernil Extra', preco: 6.00 },
+                    { nome: 'Queijo Prato Extra', preco: 3.00 },
+                    { nome: 'Vinagrete', preco: 2.00 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Ovo Frito', preco: 3.00 },
+                    { nome: 'Cebola na Chapa', preco: 3.00 },
+                    { nome: 'Queijo Mussarela', preco: 3.00 },
+                    { nome: 'Molho Especial', preco: 2.50 },
+                    { nome: 'Catupiry', preco: 3.50 },
+                    { nome: 'Pimentão Grelhado', preco: 2.50 }
+                ]
+            },
+            {
+                id: 'hamburguer-salada',
+                nome: 'Hambúrguer de Salada',
+                descricao: 'Hambúrguer de carne, alface, tomate, cebola e pepino em pão de gergelim.',
+                preco: 26.00,
+                categoria: 'Lanches',
+                imagem: 'https://img.cybercook.com.br/receitas/151/x-salada-3.jpeg',
+                adicionais: [
+                    { nome: 'Hambúrguer Extra', preco: 8.00 },
+                    { nome: 'Salada Extra', preco: 2.00 },
+                    { nome: 'Queijo Mussarela', preco: 3.00 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Ovo Frito', preco: 3.00 },
+                    { nome: 'Cheddar', preco: 3.00 },
+                    { nome: 'Picles', preco: 2.00 },
+                    { nome: 'Molho Barbecue', preco: 2.50 },
+                    { nome: 'Catupiry', preco: 3.50 },
+                    { nome: 'Batata Palha', preco: 1.50 }
+                ]
+            },
+            {
+                id: 'x-tudo',
+                nome: 'X-Tudo',
+                descricao: 'Aquele lanche completo: hambúrguer, ovo, bacon, queijo, alface e tomate.',
+                preco: 40.00,
+                categoria: 'Lanches',
+                imagem: 'https://as1.ftcdn.net/jpg/05/53/75/26/1000_F_553752675_jKhaHM813dYc72mHq5itmN5RSd0zbE8T.jpg',
+                adicionais: [
+                    { nome: 'Hambúrguer Extra', preco: 8.00 },
+                    { nome: 'Ovo Frito Extra', preco: 3.00 },
+                    { nome: 'Bacon Extra', preco: 4.00 },
+                    { nome: 'Queijo Extra', preco: 3.00 },
+                    { nome: 'Alface', preco: 1.50 },
+                    { nome: 'Tomate', preco: 1.50 },
+                    { nome: 'Cheddar', preco: 3.00 },
+                    { nome: 'Catupiry', preco: 3.50 },
+                    { nome: 'Picles', preco: 2.00 },
+                    { nome: 'Maionese Verde', preco: 2.00 }
+                ]
+            },
+            {
+                id: 'hot-dog-tradicional',
+                nome: 'Hot Dog Tradicional',
+                descricao: 'Salsicha, purê de batata, milho, vinagrete, ketchup, mostarda, maionese e batata palha.',
+                preco: 18.00,
+                categoria: 'Hot Dogs',
+                imagem: 'https://static.itdg.com.br/images/1200-630/535cc599b45272dd1f4f02f339711e37/cachorro-quente-aprovadissimo.jpg',
+                adicionais: [
+                    { nome: 'Salsicha Extra', preco: 5.00 },
+                    { nome: 'Purê de Batata', preco: 2.50 },
+                    { nome: 'Batata Palha', preco: 1.50 },
+                    { nome: 'Queijo Ralado', preco: 2.00 },
+                    { nome: 'Cheddar', preco: 3.00 },
+                    { nome: 'Catupiry', preco: 3.50 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Vinagrete', preco: 2.00 },
+                    { nome: 'Milho', preco: 1.50 },
+                    { nome: 'Ervilha', preco: 1.50 }
+                ]
+            },
+            {
+                id: 'hot-dog-duplo',
+                nome: 'Hot Dog Duplo',
+                descricao: 'Duas salsichas, purê de batata, milho, vinagrete, ketchup, mostarda, maionese e batata palha.',
+                preco: 25.00,
+                categoria: 'Hot Dogs',
+                imagem: 'https://dogdobarto.com.br/wp-content/uploads/2022/03/de-role-duplo.jpg.webp',
+                adicionais: [
+                    { nome: 'Salsicha Extra', preco: 5.00 },
+                    { nome: 'Queijo Mussarela', preco: 3.00 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Cheddar', preco: 3.00 },
+                    { nome: 'Vinagrete', preco: 2.00 },
+                    { nome: 'Milho', preco: 1.50 },
+                    { nome: 'Batata Palha', preco: 1.50 },
+                    { nome: 'Purê de Batata', preco: 2.50 },
+                    { nome: 'Catupiry', preco: 3.50 },
+                    { nome: 'Ervilha', preco: 1.50 }
+                ]
+            },
+            {
+                id: 'hot-dog-cheddar',
+                nome: 'Hot Dog Cheddar',
+                descricao: 'Salsicha, purê de batata, milho, vinagrete, ketchup, mostarda, maionese, batata palha e cheddar cremoso.',
+                preco: 22.00,
+                categoria: 'Hot Dogs',
+                imagem: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfQN8h_xhOT0OlZKIz3JIzlzSscWgkf3vmGQ&s',
+                adicionais: [
+                    { nome: 'Salsicha Extra', preco: 5.00 },
+                    { nome: 'Cheddar Extra', preco: 3.00 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Catupiry', preco: 3.50 },
+                    { nome: 'Batata Palha', preco: 1.50 },
+                    { nome: 'Purê de Batata', preco: 2.50 },
+                    { nome: 'Vinagrete', preco: 2.00 },
+                    { nome: 'Milho', preco: 1.50 },
+                    { nome: 'Queijo Ralado', preco: 2.00 },
+                    { nome: 'Orégano', preco: 1.00 }
+                ]
+            },
+            {
+                id: 'hot-dog-frango',
+                nome: 'Hot Dog Frango',
+                descricao: 'Salsicha, frango desfiado com requeijão, purê de batata, milho, vinagrete, ketchup, mostarda, maionese e batata palha.',
+                preco: 24.00,
+                categoria: 'Hot Dogs',
+                imagem: 'https://www.receitasnestle.com.br/sites/default/files/srh_recipes/58d35df0a2812615168a92abb1f4ec2d.jpg',
+                adicionais: [
+                    { nome: 'Frango Extra', preco: 4.00 },
+                    { nome: 'Salsicha Extra', preco: 5.00 },
+                    { nome: 'Requeijão Extra', preco: 2.00 },
+                    { nome: 'Batata Palha', preco: 1.50 },
+                    { nome: 'Purê de Batata', preco: 2.50 },
+                    { nome: 'Cheddar', preco: 3.00 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Milho', preco: 1.50 },
+                    { nome: 'Ervilha', preco: 1.50 },
+                    { nome: 'Vinagrete', preco: 2.00 }
+                ]
+            },
+            {
+                id: 'hot-dog-calabresa',
+                nome: 'Hot Dog Calabresa',
+                descricao: 'Salsicha, calabresa, purê de batata, milho, vinagrete, ketchup, mostarda, maionese e batata palha.',
+                preco: 23.00,
+                categoria: 'Hot Dogs',
+                imagem: 'https://naninhos.chefware.com.br/92/0/0/hot-dog-calabresa-c-bacon-fechado.jpg',
+                adicionais: [
+                    { nome: 'Calabresa Extra', preco: 3.50 },
+                    { nome: 'Salsicha Extra', preco: 5.00 },
+                    { nome: 'Queijo Ralado', preco: 2.00 },
+                    { nome: 'Purê de Batata', preco: 2.50 },
+                    { nome: 'Batata Palha', preco: 1.50 },
+                    { nome: 'Cheddar', preco: 3.00 },
+                    { nome: 'Bacon', preco: 4.00 },
+                    { nome: 'Catupiry', preco: 3.50 },
+                    { nome: 'Vinagrete', preco: 2.00 },
+                    { nome: 'Milho', preco: 1.50 }
+                ]
+            },
+            {
+                id: 'batata-frita',
+                nome: 'Batata Frita',
+                descricao: 'Porção grande de batata frita, crocante por fora e macia por dentro.',
+                preco: 15.00,
+                categoria: 'Porções',
+                imagem: 'https://www.tendaatacado.com.br/dicas/wp-content/uploads/2022/06/como-fazer-batata-frita-topo.jpg',
+                adicionais: null
+            },
+            {
+                id: 'aneis-de-cebola',
+                nome: 'Anéis de Cebola',
+                descricao: 'Anéis de cebola crocantes e sequinhos, empanados e fritos.',
+                preco: 18.00,
+                categoria: 'Porções',
+                imagem: 'https://guiadacozinha.com.br/wp-content/uploads/2018/05/aneldecebola.webp',
+                adicionais: null
+            },
+            {
+                id: 'batata-cheddar-bacon',
+                nome: 'Batata Cheddar e Bacon',
+                descricao: 'Generosa porção de batata frita coberta com cheddar cremoso e cubos de bacon crocante.',
+                preco: 25.00,
+                categoria: 'Porções',
+                imagem: 'https://www.falkaolanches.com.br/wp-content/uploads/2022/05/FE509754-1.png',
+                adicionais: null
+            },
+            // Nova categoria de Refrigerantes
+            {
+                id: 'coca-cola-2l',
+                nome: 'Coca Cola',
+                descricao: 'Garrafa de 2 litros.',
+                preco: 12.00,
+                categoria: 'Refrigerantes',
+                imagem: 'https://obahortifruti.vtexassets.com/arquivos/ids/5188035/Refrigerante-Coca-Cola-2-Litros.png?v=638329593866800000',
+                adicionais: null
+            },
+            {
+                id: 'pepsi-2l',
+                nome: 'Pepsi',
+                descricao: 'Garrafa de 2 litros.',
+                preco: 11.00,
+                categoria: 'Refrigerantes',
+                imagem: 'https://zaffari.vtexassets.com/arquivos/ids/251532/1006806-00.jpg?v=638561544012470000',
+                adicionais: null
+            },
+            {
+                id: 'garrafa-51',
+                nome: 'Garrafa 51',
+                descricao: 'Garrafa de 51, 1 litro.',
+                preco: 10.00,
+                categoria: 'Refrigerantes',
+                imagem: 'https://ibassets.com.br/ib.item.image.large/l-911d0d39047e409eb26add96dbf63a1c.jpeg',
+                adicionais: null
+            }
+        ];
+
+        // Variáveis de estado
+        const cart = [];
+        let selectedLanche = null;
+        let selectedPaymentMethod = '';
+        let serviceType = '';
+        let orderTotal = 0;
+        let trocoPara = 0;
+
+        // Elementos do DOM
+        const menuList = document.getElementById('menu-list');
+        const itemModal = document.getElementById('item-modal');
+        const modalTitle = document.getElementById('modal-item-title');
+        const modalOptions = document.getElementById('modal-options');
+        const closeButtons = document.querySelectorAll('.close-button');
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const cartIcon = document.getElementById('cart-icon');
+        const cartContainer = document.getElementById('cart-container');
+        const cartCloseBtn = document.querySelector('.cart-close');
+        const cartItemsList = document.getElementById('cart-items');
+        const cartTotalSpan = document.getElementById('cart-total');
+        const itemCountSpan = document.getElementById('item-count');
+        const addToCartBtn = document.getElementById('add-to-cart-btn');
+        const clearCartBtn = document.getElementById('clear-cart-btn');
+        const checkoutBtn = document.getElementById('btn-checkout');
+        
+        // Novos elementos
+        const paymentModal = document.getElementById('payment-modal');
+        const paymentModalContent = document.getElementById('payment-modal-content');
+        const btnPayMoney = document.getElementById('btn-pay-money');
+        const btnPayCard = document.getElementById('btn-pay-card');
+        const btnPayPix = document.getElementById('btn-pay-pix'); // Novo botão
+        const serviceOptionModal = document.getElementById('service-option-modal');
+        const btnPickup = document.getElementById('btn-pickup');
+        const btnDelivery = document.getElementById('btn-delivery');
+        const deliveryModal = document.getElementById('delivery-modal');
+        const btnConfirmAddress = document.getElementById('btn-confirm-address');
+        const orderFinalizedScreen = document.getElementById('order-finalized-screen');
+        const finalOrderItems = document.getElementById('final-order-items');
+        const orderNumberSpan = document.getElementById('order-number');
+        const estimatedTimeSpan = document.getElementById('estimated-time');
+        const paymentMethodSpan = document.getElementById('payment-method');
+        const paymentChangeInfo = document.getElementById('payment-change-info');
+        const deliveryAddressInfo = document.getElementById('delivery-address-info');
+        const orderFinalTotal = document.getElementById('order-final-total');
+        const orderStatusMessage = document.getElementById('order-status-message');
+        const btnTrackOrder = document.getElementById('btn-track-order');
+        const btnReturnMenuFinal = document.getElementById('btn-return-menu-final');
+
+        // Elementos da tela de acompanhamento
+        const trackOrderScreen = document.getElementById('track-order-screen');
+        const trackOrderNumber = document.getElementById('track-order-number');
+        const trackEstimatedTime = document.getElementById('track-estimated-time');
+        const progressBar = document.getElementById('progress-bar');
+        const progressSteps = document.querySelectorAll('.progress-step');
+        const deliveryStatusText = document.getElementById('delivery-status-text');
+        const btnReturnMenuTrack = document.getElementById('btn-return-menu-track');
+        let currentStep = 0;
+        let trackOrderInterval = null;
+
+
+        // Função para gerar um número de pedido aleatório
+        function generateOrderNumber() {
+            return `HMB-${Math.floor(1000 + Math.random() * 9000)}`;
+        }
+
+        // Função para renderizar os itens do menu
+        function renderMenu(category = 'Lanches') {
+            menuList.innerHTML = '';
+            const filteredLanches = lanches.filter(lanche => lanche.categoria === category);
+
+            if (filteredLanches.length === 0) {
+                const noItemsMessage = document.createElement('p');
+                noItemsMessage.textContent = `Nenhum item encontrado na categoria "${category}".`;
+                noItemsMessage.style.textAlign = 'center';
+                noItemsMessage.style.color = '#999';
+                noItemsMessage.style.marginTop = '20px';
+                menuList.appendChild(noItemsMessage);
+                return;
+            }
+
+            filteredLanches.forEach(lanche => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                menuItem.dataset.lancheId = lanche.id;
+
+                menuItem.innerHTML = `
+                    <img src="${lanche.imagem}" alt="${lanche.nome}" class="item-image">
+                    <div class="item-details">
+                        <h2>${lanche.nome}</h2>
+                        <p>${lanche.descricao}</p>
+                    </div>
+                    <span class="item-price">R$ ${lanche.preco.toFixed(2).replace('.', ',')}</span>
+                `;
+
+                menuItem.addEventListener('click', () => showModal(lanche));
+                menuList.appendChild(menuItem);
+            });
+        }
+
+        // Função para mostrar o modal de personalização
+        function showModal(lanche) {
+            selectedLanche = lanche;
+            modalTitle.textContent = lanche.nome;
+            modalOptions.innerHTML = '';
+            
+            if (lanche.adicionais && lanche.adicionais.length > 0) {
+                const adicionaisSection = document.createElement('div');
+                adicionaisSection.className = 'modal-section';
+                adicionaisSection.innerHTML = `<h3>Adicionais</h3>`;
+
+                const adicionaisList = document.createElement('div');
+                adicionaisList.className = 'modal-adicionais-list';
+
+                lanche.adicionais.forEach(adicional => {
+                    const label = document.createElement('label');
+                    label.innerHTML = `
+                        <span>
+                            <input type="checkbox" name="adicional" value="${adicional.nome}" data-price="${adicional.preco}"> 
+                            ${adicional.nome}
+                        </span>
+                        <span>
+                            +R$ ${adicional.preco.toFixed(2).replace('.', ',')}
+                        </span>
+                    `;
+                    adicionaisList.appendChild(label);
+                });
+                adicionaisSection.appendChild(adicionaisList);
+                modalOptions.appendChild(adicionaisSection);
+            } else {
+                const infoParagraph = document.createElement('p');
+                infoParagraph.textContent = 'Este item será adicionado diretamente ao carrinho.';
+                infoParagraph.style.textAlign = 'center';
+                infoParagraph.style.color = '#555';
+                infoParagraph.style.fontSize = '1em';
+                modalOptions.appendChild(infoParagraph);
+            }
+            
+            itemModal.style.display = 'block';
+        }
+
+        // Adiciona um item ao carrinho
+        function addItemToCart() {
+            if (!selectedLanche) return;
+
+            let adicionaisPrice = 0;
+            const selectedAdicionais = [];
+            
+            if (selectedLanche.adicionais && selectedLanche.adicionais.length > 0) {
+                document.querySelectorAll('#modal-options input[type="checkbox"]:checked').forEach(checkbox => {
+                    selectedAdicionais.push(checkbox.value);
+                    adicionaisPrice += parseFloat(checkbox.dataset.price);
+                });
+            }
+            
+            const item = {
+                id: selectedLanche.id,
+                nome: selectedLanche.nome,
+                preco: selectedLanche.preco + adicionaisPrice,
+                adicionais: selectedAdicionais,
+                imagem: selectedLanche.imagem
+            };
+
+            cart.push(item);
+            updateCartUI();
+            itemModal.style.display = 'none';
+        }
+
+        // Atualiza a interface do carrinho
+        function updateCartUI() {
+            cartItemsList.innerHTML = '';
+            orderTotal = 0;
+            
+            if (cart.length === 0) {
+                cartItemsList.innerHTML = '<p style="text-align:center; color:#999;">O carrinho está vazio.</p>';
+                checkoutBtn.disabled = true;
+                checkoutBtn.style.opacity = '0.5';
+                checkoutBtn.style.cursor = 'not-allowed';
+            } else {
+                checkoutBtn.disabled = false;
+                checkoutBtn.style.opacity = '1';
+                checkoutBtn.style.cursor = 'pointer';
+            }
+
+            cart.forEach(item => {
+                orderTotal += item.preco;
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                
+                const itemDetails = `
+                    <img src="${item.imagem}" alt="${item.nome}" class="cart-item-image">
+                    <div class="cart-item-info">
+                        <h4>${item.nome}</h4>
+                        <p>R$ ${item.preco.toFixed(2).replace('.', ',')}</p>
+                        ${item.adicionais && item.adicionais.length > 0 ? `<br><small>+ Adicionais: ${item.adicionais.join(', ')}</small>` : ''}
+                    </div>
+                `;
+                itemDiv.innerHTML = itemDetails;
+                cartItemsList.appendChild(itemDiv);
+            });
+
+            cartTotalSpan.textContent = orderTotal.toFixed(2).replace('.', ',');
+            itemCountSpan.textContent = cart.length;
+        }
+
+        // Função para esvaziar o carrinho
+        function clearCart() {
+            if (confirm('Tem certeza que deseja esvaziar o carrinho?')) {
+                cart.length = 0;
+                updateCartUI();
+            }
+        }
+
+        // Função para mostrar a nova tela de finalização de pedido
+        function showFinalScreen(service, address = null) {
+            orderNumberSpan.textContent = generateOrderNumber();
+            paymentMethodSpan.textContent = selectedPaymentMethod;
+            
+            finalOrderItems.innerHTML = '';
+            
+            if (selectedPaymentMethod === 'Dinheiro') {
+                const troco = trocoPara - orderTotal;
+                paymentChangeInfo.innerHTML = `<strong>Troco para:</strong> R$ ${trocoPara.toFixed(2).replace('.', ',')} (Troco: R$ ${troco.toFixed(2).replace('.', ',')})`;
+            } else {
+                paymentChangeInfo.innerHTML = '';
+            }
+
+            cart.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'order-item';
+                itemDiv.innerHTML = `
+                    <div class="order-item-info">
+                        <h4>${item.nome}</h4>
+                        ${item.adicionais && item.adicionais.length > 0 ? `<small>+ ${item.adicionais.join(', ')}</small>` : ''}
+                    </div>
+                    <span>R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+                `;
+                finalOrderItems.appendChild(itemDiv);
+            });
+
+            orderFinalTotal.textContent = orderTotal.toFixed(2).replace('.', ',');
+
+            if (service === 'delivery') {
+                orderStatusMessage.textContent = 'Seu pedido está a caminho!';
+                estimatedTimeSpan.textContent = '45 - 60 min';
+                deliveryAddressInfo.innerHTML = `
+                    <strong>Endereço de entrega:</strong><br>
+                    Rua ${address.street}, Nº ${address.number}, ${address.neighborhood}<br>
+                    ${address.complement ? `Comp: ${address.complement}` : ''}
+                `;
+            } else { // pickup
+                orderStatusMessage.textContent = 'Seu pedido está sendo preparado para retirada!';
+                estimatedTimeSpan.textContent = '20 - 30 min';
+                deliveryAddressInfo.innerHTML = ''; // Não mostra endereço para retirada
+            }
+
+            document.body.style.overflow = 'hidden'; // Evita scroll da página de fundo
+            orderFinalizedScreen.style.display = 'flex';
+        }
+
+        function showTrackOrderScreen() {
+            orderFinalizedScreen.style.display = 'none';
+            trackOrderScreen.style.display = 'flex';
+            
+            trackOrderNumber.textContent = orderNumberSpan.textContent;
+            trackEstimatedTime.textContent = estimatedTimeSpan.textContent;
+            
+            if (serviceType === 'pickup') {
+                deliveryStatusText.textContent = 'Pronto para retirada';
+                progressSteps[2].querySelector('.fa-solid').className = 'fa-solid fa-store';
+            }
+
+            currentStep = 0;
+            updateProgressBar();
+            trackOrderInterval = setInterval(updateProgressBar, 5000);
+        }
+
+        function updateProgressBar() {
+            if (currentStep < progressSteps.length) {
+                progressSteps[currentStep].classList.add('active');
+                progressBar.style.width = `${(currentStep / (progressSteps.length - 1)) * 100}%`;
+                
+                if (currentStep > 0) {
+                    progressSteps[currentStep - 1].classList.remove('active');
+                    progressSteps[currentStep - 1].classList.add('completed');
+                }
+
+                currentStep++;
+            } else {
+                clearInterval(trackOrderInterval);
+            }
+        }
+
+        function resetAll() {
+            cart.length = 0;
+            updateCartUI();
+            selectedPaymentMethod = '';
+            serviceType = '';
+            trocoPara = 0;
+            document.body.style.overflow = 'auto';
+            if (trackOrderInterval) {
+                clearInterval(trackOrderInterval);
+            }
+            orderFinalizedScreen.style.display = 'none';
+            trackOrderScreen.style.display = 'none';
+            // Reseta a interface do progresso
+            progressBar.style.width = '0%';
+            progressSteps.forEach(step => {
+                step.classList.remove('active', 'completed');
+            });
+            progressSteps[0].querySelector('.fa-solid').className = 'fa-solid fa-circle-check';
+            progressSteps[1].querySelector('.fa-solid').className = 'fa-solid fa-utensils';
+            progressSteps[2].querySelector('.fa-solid').className = 'fa-solid fa-motorcycle';
+            deliveryStatusText.textContent = 'Saiu para entrega';
+            location.reload(); // Recarrega a página para voltar ao estado inicial
+        }
+
+        // Event listeners para os modais
+        closeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const parentModal = btn.closest('.modal');
+                if (parentModal) {
+                    parentModal.style.display = 'none';
+                    if (parentModal.id === 'payment-modal') {
+                        // Restaura o conteúdo original do modal de pagamento
+                        restorePaymentModalContent();
+                    }
+                }
+            });
+        });
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+                if (event.target.id === 'payment-modal') {
+                    restorePaymentModalContent();
+                }
+            }
+        }
+        
+        function restorePaymentModalContent() {
+            paymentModalContent.innerHTML = `
+                <span class="close-button">&times;</span>
+                <h2 class="modal-item-title">Selecione a forma de pagamento</h2>
+                <div class="payment-options">
+                    <button id="btn-pay-money"><i class="fa-solid fa-money-bill-wave"></i>Dinheiro</button>
+                    <button id="btn-pay-card"><i class="fa-solid fa-credit-card"></i>Cartão</button>
+                    <button id="btn-pay-pix"><i class="fa-solid fa-qrcode"></i>Pix</button>
+                </div>
+            `;
+            // Reatribui os event listeners aos novos botões
+            document.getElementById('btn-pay-money').addEventListener('click', handlePayMoney);
+            document.getElementById('btn-pay-card').addEventListener('click', handlePayCard);
+            document.getElementById('btn-pay-pix').addEventListener('click', handlePayPix);
+            document.querySelector('#payment-modal .close-button').addEventListener('click', () => {
+                paymentModal.style.display = 'none';
+                restorePaymentModalContent();
+            });
+        }
+        
+        // Event listeners para os botões de categoria
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                categoryButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                renderMenu(button.dataset.category);
+            });
+        });
+        
+        // Evento de clique para adicionar ao carrinho
+        addToCartBtn.addEventListener('click', addItemToCart);
+
+        // Eventos para abrir e fechar o carrinho
+        cartIcon.addEventListener('click', () => {
+            cartContainer.classList.add('active');
+        });
+        
+        cartCloseBtn.addEventListener('click', () => {
+            cartContainer.classList.remove('active');
+        });
+
+        // Evento para o botão "Esvaziar Carrinho"
+        clearCartBtn.addEventListener('click', clearCart);
+
+        // Evento para o botão "Finalizar Compra"
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length > 0) {
+                cartContainer.classList.remove('active');
+                paymentModal.style.display = 'block';
+            } else {
+                alert('Seu carrinho está vazio.');
+            }
+        });
+        
+        // Funções para lidar com a seleção de pagamento
+        function handlePayMoney() {
+            selectedPaymentMethod = 'Dinheiro';
+            paymentModalContent.innerHTML = `
+                <span class="close-button" id="close-money-modal">&times;</span>
+                <div class="payment-options-cash">
+                    <h2 class="modal-item-title">Pagamento em Dinheiro</h2>
+                    <p>Total do pedido: R$ ${orderTotal.toFixed(2).replace('.', ',')}</p>
+                    <input type="number" id="troco-input" placeholder="Troco para (ex: 50,00)" step="0.01" min="${orderTotal}">
+                    <button class="btn-add" id="btn-confirm-money">Confirmar</button>
+                </div>
+            `;
+            document.getElementById('close-money-modal').addEventListener('click', () => { 
+                paymentModal.style.display = 'none';
+                restorePaymentModalContent();
+            });
+
+            const btnConfirmMoney = document.getElementById('btn-confirm-money');
+            btnConfirmMoney.addEventListener('click', () => {
+                const trocoInput = document.getElementById('troco-input');
+                const trocoValue = parseFloat(trocoInput.value.replace(',', '.'));
+
+                if (isNaN(trocoValue) || trocoValue < orderTotal) {
+                    alert('Por favor, insira um valor válido e maior ou igual ao total do pedido.');
+                } else {
+                    trocoPara = trocoValue;
+                    paymentModal.style.display = 'none';
+                    serviceOptionModal.style.display = 'block';
+                }
+            });
+        }
+
+        function handlePayCard() {
+            selectedPaymentMethod = 'Cartão';
+            paymentModal.style.display = 'none';
+            serviceOptionModal.style.display = 'block';
+        }
+
+        function handlePayPix() {
+            selectedPaymentMethod = 'Pix';
+            paymentModalContent.innerHTML = `
+                <span class="close-button" id="close-pix-modal">&times;</span>
+                <div class="pix-qr-code">
+                    <h2 class="modal-item-title">Pagamento via Pix</h2>
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=ChavePix-0119999999999-Hamburguice" alt="QR Code Pix">
+                    <h3>Total: R$ ${orderTotal.toFixed(2).replace('.', ',')}</h3>
+                    <p>Chave Pix: **0119999999999**</p>
+                    <p>O seu pedido será confirmado assim que o pagamento for detectado.</p>
+                    <button class="btn-add" id="btn-confirm-pix">Finalizar</button>
+                </div>
+            `;
+            document.getElementById('close-pix-modal').addEventListener('click', () => {
+                paymentModal.style.display = 'none';
+                restorePaymentModalContent();
+            });
+
+            const btnConfirmPix = document.getElementById('btn-confirm-pix');
+            btnConfirmPix.addEventListener('click', () => {
+                paymentModal.style.display = 'none';
+                serviceOptionModal.style.display = 'block';
+            });
+        }
+
+
+        // Eventos para as opções de serviço
+        btnPickup.addEventListener('click', () => {
+            serviceType = 'pickup';
+            serviceOptionModal.style.display = 'none';
+            showFinalScreen(serviceType);
+        });
+
+        btnDelivery.addEventListener('click', () => {
+            serviceType = 'delivery';
+            serviceOptionModal.style.display = 'none';
+            deliveryModal.style.display = 'block';
+        });
+
+        // Evento para confirmar o endereço de entrega
+        btnConfirmAddress.addEventListener('click', () => {
+            const street = document.getElementById('street').value;
+            const number = document.getElementById('number').value;
+            const neighborhood = document.getElementById('neighborhood').value;
+            const complement = document.getElementById('complement').value;
+
+            if (street && number && neighborhood) {
+                const address = { street, number, neighborhood, complement };
+                deliveryModal.style.display = 'none';
+                showFinalScreen(serviceType, address);
+            } else {
+                alert('Por favor, preencha todos os campos obrigatórios (Rua, Número, Bairro).');
+            }
+        });
+
+        // Evento para o botão "Acompanhar Pedido"
+        btnTrackOrder.addEventListener('click', showTrackOrderScreen);
+
+        // Evento para os botões de voltar para o menu
+        btnReturnMenuFinal.addEventListener('click', resetAll);
+        btnReturnMenuTrack.addEventListener('click', resetAll);
+
+        // Inicializa o menu com a categoria padrão e o carrinho vazio
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMenu('Lanches');
+            updateCartUI();
+            // Atribui os listeners iniciais para os botões de pagamento
+            btnPayMoney.addEventListener('click', handlePayMoney);
+            btnPayCard.addEventListener('click', handlePayCard);
+            btnPayPix.addEventListener('click', handlePayPix);
+        });
+    </script>
+</body>
+</html>
